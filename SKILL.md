@@ -105,6 +105,34 @@ Claude Code 会自动读取项目根目录的 CLAUDE.md，无需在对话里手�
 
 ---
 
+## 回滚机制
+
+**核心规则写进 CLAUDE.md，agent 每次自动执行，不依赖你记得提醒。**
+
+在项目 CLAUDE.md 里加：
+
+```markdown
+## Checkpoint 规则
+每次开始新任务前，先执行：
+git add -A && git commit -m "checkpoint: 任务开始前"
+如果工作目录没有改动（git status 显示 clean），跳过。
+```
+
+出问题时回滚：
+
+```bash
+git log --oneline        # 找到目标 commit 的 hash
+git checkout <hash> -- . # 把所有文件恢复到那个状态（不动分支）
+git checkout <hash>      # 或者整个切回去（会进 detached HEAD）
+```
+
+**非 git 项目（如 Obsidian vault）的替代方案：**
+
+- **File Recovery 插件**（Obsidian 内置）：设置 → 核心插件 → File Recovery 启用，默认每 5 分钟快照，保留 7 天。Ctrl+P → "File Recovery: Open saved snapshots" 按时间点恢复单个文件。
+- **obsidian-git 插件**：定时自动 commit vault 到本地/远程 git 仓库，提供完整的版本历史。
+
+---
+
 ## 状态字段模式（进阶）
 
 对于有大量条目需要追踪的项目（类似数据库记录），在每个条目文件的 frontmatter 里加状态字段，比每次全量扫描更高效：
